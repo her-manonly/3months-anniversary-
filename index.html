@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three Months • A Little World for Jaanu</title>
+<style>
+:root{
+  --ink:#4b2637;--rose:#a83f62;--pink:#ffe7ef;--paper:#fffafc;
+  --shadow:0 20px 60px rgba(92,35,58,.18)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;
+  background:
+    radial-gradient(circle at 10% 10%,rgba(255,255,255,.9),transparent 30%),
+    radial-gradient(circle at 90% 80%,rgba(255,210,225,.7),transparent 35%),
+    linear-gradient(135deg,#fff0f5,#fbe2eb 48%,#fff8fa);
+  overflow-x:hidden;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;
+  background-image:radial-gradient(#fff 1px,transparent 1px);background-size:23px 23px}
+button{font-family:inherit}
+.app{width:min(980px,94vw);margin:auto;padding:28px 0 50px}
+.screen{
+  display:none;min-height:calc(100vh - 78px);align-items:center;justify-content:center;
+  animation:pageIn .5s ease
+}
+.screen.active{display:flex}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{
+  width:100%;background:rgba(255,255,255,.84);backdrop-filter:blur(14px);
+  border:1px solid rgba(255,255,255,.95);border-radius:32px;padding:34px 25px;
+  box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden
+}
+.card:after{content:"";position:absolute;inset:9px;border:1px solid rgba(168,63,98,.12);border-radius:25px;pointer-events:none}
+.content{position:relative;z-index:2}
+.kicker{letter-spacing:3px;text-transform:uppercase;font-size:12px;color:#a34a68}
+h1{font-size:clamp(44px,10vw,86px);line-height:.98;color:#8e3154;margin:13px 0}
+h2{font-size:clamp(31px,6vw,52px);color:#963653;margin:8px 0 20px}
+h3{color:#9b3a5d;font-size:23px;margin:10px 0}
+p{font-size:18px;line-height:1.8;max-width:760px;margin:12px auto}
+.lead{font-size:21px}
+.heart{font-size:55px;display:inline-block;animation:pulse 1.7s infinite}
+@keyframes pulse{50%{transform:scale(1.13)}}
+.nav,.choices,.actions{display:flex;flex-wrap:wrap;gap:11px;justify-content:center;margin-top:25px}
+.btn{
+  border:0;border-radius:999px;padding:13px 20px;background:#963653;color:white;
+  box-shadow:0 8px 22px rgba(150,54,83,.22);font-size:16px;cursor:pointer;
+  transition:.2s;position:relative;z-index:4
+}
+.btn:hover{transform:translateY(-2px) scale(1.01)}
+.btn.alt{background:#fff0f5;color:#8e3154;border:1px solid #efbfd0;box-shadow:none}
+.btn.gold{background:#b66a42}
+.back{position:absolute;left:22px;top:20px;background:rgba(255,255,255,.8);color:#8e3154}
+.progress{height:5px;background:#f5d2de;border-radius:20px;margin:0 auto 22px;max-width:520px;overflow:hidden}
+.progress span{display:block;height:100%;background:#a83f62;border-radius:20px;transition:.5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px;margin-top:24px}
+.tile{
+  padding:20px;min-height:150px;border-radius:22px;
+  background:linear-gradient(145deg,#fff,#ffeaf1);box-shadow:0 8px 24px rgba(92,35,58,.07);
+  display:flex;flex-direction:column;align-items:center;justify-content:center
+}
+.icon{font-size:38px;margin-bottom:7px}
+.small{font-size:13px;opacity:.7;line-height:1.5}
+.timeline{display:grid;gap:13px;text-align:left;margin:25px auto;max-width:760px}
+.item{background:#fff1f6;border-left:5px solid #c75d7e;border-radius:18px;padding:17px 19px;line-height:1.65}
+.quote{max-width:720px;margin:25px auto;padding:23px;border-radius:22px;background:#fff0f5;font-size:21px;line-height:1.7;font-style:italic}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.photo{
+  min-height:185px;border:2px dashed #d891a8;border-radius:20px;background:#fff8fb;
+  display:flex;align-items:center;justify-content:center;padding:15px;color:#a04b69
+}
+.photo img{width:100%;height:100%;min-height:185px;object-fit:cover;border-radius:17px;display:none}
+input[type=file]{max-width:100%;margin:8px}
+.reveal{display:none;margin:18px auto 0;padding:18px;border-radius:20px;background:#fff0f5;animation:pageIn .5s ease}
+.reveal.show{display:block}
+.gamebox{max-width:700px;margin:22px auto;padding:24px;border-radius:25px;background:#fff5f8}
+.option{
+  width:100%;padding:15px;margin:8px 0;border:1px solid #efbfd0;background:white;
+  color:#632b40;border-radius:16px;text-align:left;font-size:16px;cursor:pointer
+}
+.option:hover{background:#ffeaf1}
+.feedback{min-height:30px;font-weight:bold;color:#963653;margin-top:12px}
+.stars{font-size:40px;letter-spacing:6px}
+footer{text-align:center;padding:20px;color:#8e3154;font-size:14px}
+.float{position:fixed;top:-35px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+#musicNote{font-size:12px;opacity:.7;margin-top:10px}
+@media(max-width:600px){
+  .app{width:96vw}.card{padding:35px 17px;border-radius:27px}
+  p{font-size:16px}.lead{font-size:18px}.back{left:13px;top:14px;padding:9px 13px}
+  .grid{grid-template-columns:repeat(2,1fr)}.tile{min-height:135px;padding:14px}
+}
+
+.mystery{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,240,246,.86))}
+.mystery-lock{font-size:65px;animation:floatLock 2.5s ease-in-out infinite}
+@keyframes floatLock{50%{transform:translateY(-8px) rotate(2deg)}}
+.doors{max-width:800px;margin:25px auto}
+.door{border:1px solid rgba(168,63,98,.14);cursor:pointer;transition:.25s}
+.door:hover{transform:translateY(-7px) rotate(-1deg);box-shadow:0 15px 35px rgba(92,35,58,.13)}
+.door:nth-child(even):hover{transform:translateY(-7px) rotate(1deg)}
+.mystery-progress{margin-top:28px}
+.btn.locked{opacity:.72;cursor:not-allowed}
+
+.funbar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0}
+.badge{padding:7px 12px;border-radius:999px;background:#fff0f5;color:#963653;font-size:13px;border:1px solid #efbfd0}
+.riddle{background:linear-gradient(135deg,#fff,#ffe9f1);border-radius:24px;padding:22px;margin:20px auto;max-width:700px}
+.codeInput{border:1px solid #e6afc2;border-radius:14px;padding:13px;text-align:center;font-family:inherit;font-size:17px;width:min(260px,90%);outline:none}
+.shake{animation:shake .4s ease}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-5px)}}
+.coin{font-size:45px;display:inline-block;animation:coin 1.8s infinite}
+@keyframes coin{50%{transform:rotateY(180deg)}}
+
+.finalBox{min-width:105px}
+.grand-glow{animation:grandGlow 1.2s ease}
+@keyframes grandGlow{0%{box-shadow:0 0 0 rgba(168,63,98,0)}50%{box-shadow:0 0 45px rgba(168,63,98,.35)}100%{box-shadow:0 0 0 rgba(168,63,98,0)}}
+
+.final-box-wrap{perspective:900px}
+.treasure-row{gap:18px;align-items:stretch}
+.treasure{
+  min-width:170px;min-height:210px;border:1px solid #efbfd0;border-radius:25px;
+  background:linear-gradient(145deg,#fff,#ffe4ed);color:#6b2942;
+  cursor:pointer;box-shadow:0 12px 30px rgba(92,35,58,.12);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;transition:.35s;position:relative;overflow:hidden;
+  font-family:Georgia,"Times New Roman",serif
+}
+.treasure:before{content:"";position:absolute;inset:-30%;background:radial-gradient(circle,rgba(255,255,255,.9),transparent 55%);transform:rotate(20deg);opacity:.65}
+.treasure:hover{transform:translateY(-10px) rotateX(5deg) scale(1.03);box-shadow:0 22px 45px rgba(92,35,58,.2)}
+.treasureTop{font-size:23px;color:#b66a42}
+.treasureIcon{font-size:64px;filter:drop-shadow(0 6px 7px rgba(92,35,58,.13));animation:treasureFloat 2.2s ease-in-out infinite}
+.treasure:nth-child(2) .treasureIcon{animation-delay:.25s}
+.treasure:nth-child(3) .treasureIcon{animation-delay:.5s}
+@keyframes treasureFloat{50%{transform:translateY(-7px) rotate(2deg)}}
+.treasure.opening{animation:boxOpen .8s ease}
+@keyframes boxOpen{25%{transform:translateY(-5px) rotate(-4deg)}50%{transform:translateY(-12px) rotate(4deg) scale(1.06)}75%{transform:translateY(-5px) rotate(-2deg)}100%{transform:none}}
+
+.boxSlide{margin-top:20px;transform-origin:center top}
+.boxSlide.show{animation:boxSlideIn .55s ease}
+@keyframes boxSlideIn{from{opacity:0;transform:scale(.92) translateY(18px)}to{opacity:1;transform:none}}
+
+.invitation{background:
+  linear-gradient(rgba(255,255,255,.93),rgba(255,242,247,.94)),
+  radial-gradient(circle at 50% 15%,#fff,transparent 42%);
+  min-height:620px;display:flex;align-items:center;justify-content:center}
+.invitation:before{content:"";position:absolute;inset:22px;border:1px solid rgba(168,63,98,.22);border-radius:25px;pointer-events:none}
+.envelope{font-size:62px;animation:envelopeFloat 2.4s ease-in-out infinite}
+@keyframes envelopeFloat{50%{transform:translateY(-7px) rotate(2deg)}}
+.invitation-line{width:80px;height:1px;background:#c77a93;margin:15px auto}
+.invite-to{font-size:15px;letter-spacing:2px;text-transform:uppercase;color:#a34a68;margin-bottom:0}
+.invitation h1{font-family:Georgia,"Times New Roman",serif;font-style:italic;margin:3px 0 15px}
+.seal{width:48px;height:48px;margin:20px auto;border-radius:50%;background:#963653;color:white;display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 8px 22px rgba(150,54,83,.25);animation:sealPulse 2s infinite}
+@keyframes sealPulse{50%{box-shadow:0 8px 35px rgba(150,54,83,.4);transform:scale(1.05)}}
+.invite-text{font-size:18px;margin-bottom:6px}
+.invite-hint{font-size:15px;line-height:1.7;color:#8e5a69}
+.invitation-btn{padding:15px 26px;font-size:17px}
+.from{font-size:13px!important;color:#9a6a78;margin-top:25px!important}
+.opening-flash{animation:openingFlash .65s ease}
+@keyframes openingFlash{0%{transform:scale(1)}45%{transform:scale(1.015);box-shadow:0 0 55px rgba(168,63,98,.25)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME -->
+<section class="screen active" id="home">
+<div class="card invitation">
+<div class="content">
+  <div class="envelope">✉️</div>
+  <div class="kicker">PRIVATE INVITATION • 001</div>
+  <div class="invitation-line"></div>
+  <p class="invite-to">This little invitation is for</p>
+  <h1>Jaanu</h1>
+  <p class="lead">Someone has prepared a little surprise for you.</p>
+  <div class="seal">♥</div>
+  <p class="invite-text">Inside are a few things that can't be opened all at once.</p>
+  <p class="invite-hint">Some doors. Some games. Some memories.<br>And one final surprise.</p>
+  <div class="choices">
+    <button class="btn invitation-btn" onclick="openInvitation()">Open the invitation ✉️</button>
+  </div>
+  <p class="from">— Made with care by Arman</p>
+</div>
+</div>
+</section>
+
+<!-- MENU / MYSTERY HUB -->
+<section class="screen" id="menu">
+<div class="card mystery"><div class="content">
+  <div class="kicker">A tiny secret world</div>
+  <div class="mystery-lock">🔐</div>
+  <h2>There are 5 doors... and one bonus door.</h2>
+  <p class="lead">But the little surprise won't tell you what's behind them.</p>
+  <p>Pick one. Explore it. Come back whenever you're ready, and see what else is hiding. The bonus door is especially suspicious. 👀</p>
+  <div class="choices doors">
+    <button class="tile door" onclick="openScreen('story')"><span class="icon">🌙</span><b>DOOR I</b><span class="small">A story waiting to unfold</span></button>
+    <button class="tile door" onclick="openScreen('special')"><span class="icon">🗝️</span><b>DOOR II</b><span class="small">Something hidden in the little things</span></button>
+    <button class="tile door" onclick="openScreen('memories')"><span class="icon">📦</span><b>DOOR III</b><span class="small">Open the memory box</span></button>
+    <button class="tile door" onclick="openScreen('games')"><span class="icon">🎮</span><b>DOOR IV</b><span class="small">A challenge is waiting</span></button>
+    <button class="tile door" onclick="openScreen('future')"><span class="icon">🔮</span><b>DOOR V</b><span class="small">A glimpse of dreams ahead</span></button>
+    <button class="tile door" onclick="openScreen('fun')"><span class="icon">🎟️</span><b>BONUS DOOR</b><span class="small">This one is just for fun...</span></button>
+  </div>
+  <div class="progress mystery-progress"><span id="discoveryBar" style="width:0%"></span></div>
+  <p id="discoveryText" class="small">0 / 5 doors discovered</p>
+  <button class="btn secret" id="secretBtn" onclick="openScreen('final')">🎁 Open the final surprise</button>
+  <button class="btn alt" onclick="openScreen('home')">← Back</button>
+</div></div>
+</section>
+
+<!-- STORY -->
+<section class="screen" id="story">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Menu</button><div class="content">
+<div class="progress"><span style="width:20%"></span></div>
+<div class="kicker">Chapter One</div><h2>Three Months of Us 🌸</h2>
+<p>Three months can hold a surprising number of little memories. This page is a place to remember them.</p>
+<div class="timeline">
+ <div class="item"><b>Month 1 💕</b><br>The beginning: discovering each other's personality, finding things to laugh about and creating the first memories.</div>
+ <div class="item"><b>Month 2 ✨</b><br>More conversations, more comfort and more of those tiny moments that make a connection feel meaningful.</div>
+ <div class="item"><b>Month 3 ❤️</b><br>A milestone worth celebrating — a reminder to appreciate the journey rather than rush through it.</div>
+</div>
+<div class="quote">“Three months, countless little moments, one very special chapter.”</div>
+<button class="btn" onclick="openScreen('special')">Next: What makes you special →</button>
+</div></div>
+</section>
+
+<!-- SPECIAL -->
+<section class="screen" id="special">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Menu</button><div class="content">
+<div class="progress"><span style="width:40%"></span></div>
+<div class="kicker">Chapter Two</div><h2>What Makes You Special 🌷</h2>
+<p>Beautiful isn't only about appearance. It's also about the way someone treats people, the energy they bring, and the small qualities that make them unforgettable.</p>
+<div class="grid">
+ <div class="tile"><span class="icon">🫂</span><h3>Caring</h3><span class="small">The little questions, reminders and thoughtful moments that show you care.</span></div>
+ <div class="tile"><span class="icon">🌸</span><h3>Kind</h3><span class="small">Warmth and kindness can make even an ordinary conversation feel special.</span></div>
+ <div class="tile"><span class="icon">✨</span><h3>Thoughtful</h3><span class="small">Remembering small details is one of the sweetest ways to make someone feel valued.</span></div>
+ <div class="tile"><span class="icon">😂</span><h3>Fun</h3><span class="small">The silly jokes and random moments often become the best memories.</span></div>
+ <div class="tile"><span class="icon">💗</span><h3>Supportive</h3><span class="small">Being there, listening and encouraging each other matters more than grand gestures.</span></div>
+ <div class="tile"><span class="icon">🌙</span><h3>Beautiful</h3><span class="small">Beauty in appearance is lovely; kindness, character and authenticity make it deeper.</span></div>
+</div>
+<p class="quote">“Perfect doesn't mean never making mistakes. It means being genuine, growing, caring and appreciating the little things.”</p>
+<button class="btn" onclick="openScreen('memories')">Next: Memory Room →</button>
+</div></div>
+</section>
+
+<!-- MEMORIES -->
+<section class="screen" id="memories">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Menu</button><div class="content">
+<div class="progress"><span style="width:60%"></span></div>
+<div class="kicker">Chapter Three</div><h2>Memory Room 📸</h2>
+<p>Add your own pictures to turn this into a real scrapbook. Choose an image for each frame.</p>
+<div class="photos">
+  <div class="photo"><div><span>Memory 1 ❤️</span><br><input type="file" accept="image/*" onchange="loadPhoto(this,0)"></div><img id="img0"></div>
+  <div class="photo"><div><span>Memory 2 🌸</span><br><input type="file" accept="image/*" onchange="loadPhoto(this,1)"></div><img id="img1"></div>
+  <div class="photo"><div><span>Memory 3 ✨</span><br><input type="file" accept="image/*" onchange="loadPhoto(this,2)"></div><img id="img2"></div>
+  <div class="photo"><div><span>Memory 4 😂</span><br><input type="file" accept="image/*" onchange="loadPhoto(this,3)"></div><img id="img3"></div>
+</div>
+<div class="quote">“Screenshots, selfies, silly moments — the little things are what make a scrapbook feel like yours.”</div>
+<button class="btn" onclick="openScreen('games')">Next: Games 🎮</button>
+</div></div>
+</section>
+
+<!-- GAMES -->
+<section class="screen" id="games">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Menu</button><div class="content">
+<div class="progress"><span style="width:80%"></span></div>
+<div class="kicker">Chapter Four</div><h2>Little Game Room 🎮</h2>
+<p>Three tiny games. No losing — just cute surprises.</p>
+
+<div class="gamebox">
+<h3>Game 1 • Pick a Flower 🌷</h3>
+<p>Choose one. Each flower reveals a different compliment.</p>
+<div class="choices">
+<button class="btn alt" onclick="flower(1)">🌹 Rose</button>
+<button class="btn alt" onclick="flower(2)">🌷 Tulip</button>
+<button class="btn alt" onclick="flower(3)">🌸 Blossom</button>
+<button class="btn alt" onclick="flower(4)">🌻 Sunflower</button>
+</div>
+<div class="feedback" id="flowerResult"></div>
+</div>
+
+<div class="gamebox">
+<h3>Game 2 • Three-Month Quiz 💌</h3>
+<p id="quizQ">Which part of a memory usually matters most?</p>
+<button class="option" onclick="quiz(0)">How expensive the moment was</button>
+<button class="option" onclick="quiz(1)">How genuine and meaningful it felt</button>
+<button class="option" onclick="quiz(2)">How perfect everything looked</button>
+<div class="feedback" id="quizResult"></div>
+</div>
+
+<div class="gamebox">
+<h3>Game 3 • Find the Hidden Heart 🔎</h3>
+<p>Tap the tiles until you find the hidden heart.</p>
+<div class="grid" id="heartGrid" style="grid-template-columns:repeat(4,1fr);max-width:500px;margin:15px auto"></div>
+<div class="feedback" id="heartResult"></div>
+</div>
+
+<button class="btn" onclick="openScreen('future')">Next: Future Dreams →</button>
+</div></div>
+</section>
+
+
+<!-- EXTRA FUN -->
+<section class="screen" id="fun">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Back</button><div class="content">
+<div class="kicker">BONUS ROOM</div>
+<div class="coin">🎟️</div>
+<h2>The Completely Unnecessary Fun Room 😄</h2>
+<p>No serious stuff here. Just tiny challenges.</p>
+
+<div class="funbar">
+ <span class="badge">🎯 3 challenges</span>
+ <span class="badge">⭐ no wrong answers</span>
+ <span class="badge">🎁 one secret code</span>
+</div>
+
+<div class="gamebox">
+<h3>Challenge 1 • Compliment Machine ✨</h3>
+<p>Tap the button and let the machine choose a sweet description.</p>
+<button class="btn" onclick="compliment()">Generate ✨</button>
+<div id="complimentResult" class="reveal"></div>
+</div>
+
+<div class="gamebox">
+<h3>Challenge 2 • Guess the Number 🔢</h3>
+<p>I'm thinking of a number from 1 to 5. Pick one.</p>
+<div class="choices">
+<button class="btn alt" onclick="guess(1)">1</button>
+<button class="btn alt" onclick="guess(2)">2</button>
+<button class="btn alt" onclick="guess(3)">3</button>
+<button class="btn alt" onclick="guess(4)">4</button>
+<button class="btn alt" onclick="guess(5)">5</button>
+</div>
+<div id="guessResult" class="feedback"></div>
+</div>
+
+<div class="gamebox">
+<h3>Challenge 3 • Secret Date 🔐</h3>
+<p><b>Hint:</b> My favourite date ❤️</p>
+<input id="codeInput" class="codeInput" inputmode="text" maxlength="20" placeholder="">
+<br>
+<button class="btn" onclick="checkCode()">Unlock</button>
+<div id="codeResult" class="feedback"></div>
+</div>
+
+<button class="btn" onclick="openScreen('future')">Okay, now show me the mysterious future room →</button>
+</div></div>
+</section>
+
+<!-- FUTURE -->
+<section class="screen" id="future">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Menu</button><div class="content">
+<div class="progress"><span style="width:90%"></span></div>
+<div class="kicker">Chapter Five</div><h2>Future Dreams 🌙</h2>
+<p>The future doesn't need to be rushed. It's enough to have beautiful things to look forward to when the time is right.</p>
+<div class="timeline">
+ <div class="item">✈️ <b>Meeting in person</b><br>Turning screen-time memories into real-world memories someday.</div>
+ <div class="item">💍 <b>Future milestones</b><br>Marriage can be a future dream to imagine when both people are ready, with plenty of life to experience first.</div>
+ <div class="item">🏡 <b>A lifetime of memories</b><br>Growing, learning, celebrating and collecting ordinary days that eventually become favorite memories.</div>
+ <div class="item">🧸 <b>Junior</b><br>A cute name for a far-ahead family dream — a symbol of laughter, family photos, tiny adventures and a future chapter that belongs only to the right time.</div>
+</div>
+<div class="quote">“Junior can stay as a tiny future dream while the present gets to be enjoyed one beautiful chapter at a time. 🧸❤️”</div>
+<button class="btn gold" onclick="junior()">Open the Junior surprise 🧸</button>
+<div id="juniorReveal" class="reveal">
+<h3>A tiny future scrapbook 🧸</h3>
+<p>Imagine a future family album with silly photos, birthday candles, little adventures, bedtime stories and countless ordinary moments that become precious later.</p>
+<p><b>Junior = a tiny symbol of a big future dream. ❤️</b></p>
+</div>
+<button class="btn" onclick="openScreen('final')">Go to the final page 🎁</button>
+</div></div>
+</section>
+
+<!-- FINAL -->
+<section class="screen" id="final">
+<div class="card"><button class="btn alt back" onclick="openScreen('menu')">← Menu</button><div class="content">
+<div class="heart">💌</div>
+<div class="kicker">YOU FOUND EVERY CLUE</div>
+<h2>The Last Little Secret 💌</h2>
+<p>You've reached the end, but this isn't really an ending. It's a little collection of everything that made these three months worth celebrating.</p>
+<div class="grid">
+  <div class="tile"><span class="icon">🌷</span><b>For the smiles</b><span class="small">For every little moment that made an ordinary day better.</span></div>
+  <div class="tile"><span class="icon">🫶</span><b>For the caring</b><span class="small">For the small gestures that can mean more than big ones.</span></div>
+  <div class="tile"><span class="icon">✨</span><b>For the memories</b><span class="small">For the moments that deserve a place in this little story.</span></div>
+</div>
+
+<div class="gamebox">
+<h3>Before the final surprise... 🌙</h3>
+<p>There is one message that deserves its own page.</p>
+<button class="btn" onclick="showFinalLetter()">Open the letter 💌</button>
+<div id="finalLetter" class="reveal">
+  <h3>For My Jaanu 🌸</h3>
+  <p>Three months may only be a number, but every conversation, every laugh, every caring moment and every memory behind that number has its own meaning.</p>
+  <p><b>And I'm sorry for the moments when I hurt you.</b> I'm sorry for the times my words, actions or mistakes made you feel sad, upset or unappreciated. I know saying sorry cannot erase a hurt moment, but I genuinely regret the times I caused you pain. I want to learn from those moments, listen better, communicate better and be more thoughtful. You deserve kindness, patience and respect, and I hope my actions can show that more clearly than words ever could.</p>
+  <p>Thank you for the good moments, the patience, the laughs and the memories we've made in these three months. ❤️</p>
+</div>
+</div>
+
+<div class="gamebox finale-box">
+<h3>🎁 The Final Vault</h3>
+<p>Three mysterious boxes. Three different feelings. Pick carefully... each one has its own little reveal.</p>
+<div class="choices treasure-row">
+  <button class="treasure finalBox" onclick="chooseBox(1)">
+    <span class="treasureTop">✦</span><span class="treasureIcon">🎁</span>
+    <b>THE ROSE BOX</b><span class="small">Something sweet...</span>
+  </button>
+  <button class="treasure finalBox" onclick="chooseBox(2)">
+    <span class="treasureTop">✧</span><span class="treasureIcon">🎀</span>
+    <b>THE SECRET BOX</b><span class="small">Something hidden...</span>
+  </button>
+  <button class="treasure finalBox" onclick="chooseBox(3)">
+    <span class="treasureTop">★</span><span class="treasureIcon">💝</span>
+    <b>THE HEART BOX</b><span class="small">Something special...</span>
+  </button>
+</div>
+<div id="boxResult" class="feedback"></div>
+
+<div id="boxSlide1" class="reveal boxSlide">
+  <div class="heart">🌹</div>
+  <div class="kicker">THE ROSE BOX</div>
+  <h2>A Little Sweetness</h2>
+  <p>Some things don't need a huge reason to be special. A small smile, a caring message, a funny conversation — sometimes those are the moments worth keeping.</p>
+  <div class="quote">“The sweetest memories are often made from the smallest moments.”</div>
+  <button class="btn" onclick="closeBoxSlide(1)">Close the Rose Box ✨</button>
+</div>
+
+<div id="boxSlide2" class="reveal boxSlide">
+  <div class="heart">🎀</div>
+  <div class="kicker">THE SECRET BOX</div>
+  <h2>A Little Secret</h2>
+  <p>Behind all the buttons, games and surprises was one simple idea: make something that feels personal, playful and full of little discoveries.</p>
+  <div class="quote">“A surprise is better when you have to discover it yourself.”</div>
+  <button class="btn" onclick="closeBoxSlide(2)">Close the Secret Box ✨</button>
+</div>
+
+<div id="boxSlide3" class="reveal boxSlide">
+  <div class="heart">💝</div>
+  <div class="kicker">THE HEART BOX</div>
+  <h2>The Most Special One</h2>
+  <p>This one is for the three months themselves — for the laughs, the caring moments, the memories and everything that made this chapter meaningful.</p>
+  <p><b>Happy 3 Months, Sweetheart. ❤️</b></p>
+  <div class="quote">“Some memories are too special to fit into a single page. They have to be lived, remembered and carried forward.”</div>
+  <p><b>From Arman ❤️</b></p>
+  <button class="btn" onclick="closeBoxSlide(3)">Close the Heart Box ✨</button>
+</div>
+</div>
+</div></div>
+</section>
+
+<footer>Three Months • A little interactive scrapbook • ❤️</footer>
+</div>
+
+<script>
+
+const discovered = new Set();
+const doorNames = {story:'I',special:'II',memories:'III',games:'IV',future:'V'};
+function markDiscovered(id){
+  if(doorNames[id]){
+    discovered.add(id);
+    const bar=document.getElementById('discoveryBar');
+    const text=document.getElementById('discoveryText');
+    if(bar) bar.style.width=(discovered.size/5*100)+'%';
+    if(text) text.textContent=discovered.size+' / 5 doors discovered';
+    if(discovered.size===5){
+      const btn=document.getElementById('secretBtn');
+      btn.disabled=false;
+      btn.classList.remove('locked');
+      btn.textContent='🔓 You found all five. Open the final surprise';
+      burst(20);
+    }
+  }
+}
+
+const screens=document.querySelectorAll('.screen');
+
+function openInvitation(){
+  const card=document.querySelector('#home .card');
+  card.classList.add('opening-flash');
+  burst(12);
+  setTimeout(()=>openScreen('menu'),650);
+}
+
+function openScreen(id){
+  screens.forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  markDiscovered(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+  burst(id==='final'?18:7);
+}
+function burst(n){
+  const icons=['❤️','💗','💕','🌸','✨'];
+  for(let i=0;i<n;i++){
+    const x=document.createElement('div');x.className='float';
+    x.textContent=icons[Math.floor(Math.random()*icons.length)];
+    x.style.left=Math.random()*100+'vw';
+    x.style.animationDuration=(3+Math.random()*4)+'s';
+    x.style.fontSize=(15+Math.random()*19)+'px';
+    document.body.appendChild(x);setTimeout(()=>x.remove(),8000);
+  }
+}
+function flower(n){
+  const a=[
+    '🌹 A reminder that thoughtful little things can make a big difference.',
+    '🌷 A reminder that kindness is one of the prettiest qualities.',
+    '🌸 A reminder that the sweetest memories often grow from ordinary moments.',
+    '🌻 A reminder to keep bringing warmth and laughter into the people around you.'
+  ];
+  document.getElementById('flowerResult').textContent=a[n-1];burst(8);
+}
+function quiz(n){
+  const r=document.getElementById('quizResult');
+  if(n===1){r.textContent='Correct! 💗 Genuine moments are the ones people remember.';burst(10)}
+  else r.textContent='Nice try 😄 — the sweetest answer is the one about genuine memories!';
+}
+function loadPhoto(input,i){
+  if(!input.files||!input.files[0])return;
+  const img=document.getElementById('img'+i);
+  img.src=URL.createObjectURL(input.files[0]);img.style.display='block';
+  img.previousElementSibling.style.display='none';
+  burst(5);
+}
+function junior(){
+  document.getElementById('juniorReveal').classList.add('show');burst(12);
+}
+
+function showFinalLetter(){
+  document.getElementById('finalLetter').classList.add('show');
+  burst(10);
+}
+function closeBoxSlide(n){
+  document.getElementById('boxSlide'+n).classList.remove('show');
+  document.getElementById('boxResult').textContent='🎁 Choose another box — each one has its own little surprise.';
+  burst(7);
+}
+
+function chooseBox(n){
+  const result=document.getElementById('boxResult');
+  const boxes=document.querySelectorAll('.finalBox');
+  const chosen=boxes[n-1];
+
+  // Every box opens independently into its own slide.
+  boxes.forEach(b=>b.disabled=false);
+  chosen.classList.add('opening');
+  result.textContent='✨ Opening your chosen box...';
+  burst(15);
+
+  setTimeout(()=>{
+    chosen.classList.remove('opening');
+    document.querySelectorAll('.boxSlide').forEach(s=>s.classList.remove('show'));
+    document.getElementById('boxSlide'+n).classList.add('show');
+    result.textContent='';
+    document.querySelector('.card').classList.add('grand-glow');
+    burst(25);
+    setTimeout(()=>document.querySelector('.card').classList.remove('grand-glow'),1200);
+  },700);
+}
+
+function finale(){
+  document.getElementById('finalReveal').classList.add('show');burst(30);
+}
+
+const compliments=[
+  '🌷 Thoughtful — the little things matter.',
+  '✨ Warm — the kind of presence people remember.',
+  '💗 Caring — small gestures can say a lot.',
+  '🌸 Genuine — being yourself is a beautiful quality.',
+  '☀️ Bright — capable of making ordinary moments feel lighter.'
+];
+function compliment(){
+  const el=document.getElementById('complimentResult');
+  el.textContent=compliments[Math.floor(Math.random()*compliments.length)];
+  el.classList.add('show');burst(6);
+}
+const secretNumber=Math.floor(Math.random()*5)+1;
+function guess(n){
+  const el=document.getElementById('guessResult');
+  if(n===secretNumber){
+    el.textContent='🎉 You got it! Tiny victory unlocked.';
+    burst(12);
+  }else{
+    el.textContent='😄 Not that one — try another.';
+  }
+}
+function checkCode(){
+  const input=document.getElementById('codeInput');
+  const el=document.getElementById('codeResult');
+  const answer=input.value.trim().toLowerCase().replace(/[,.-]/g,' ').replace(/\s+/g,' ');
+  const accepted=['22 december','22december'];
+  if(accepted.includes(answer)){
+    el.textContent='🔓 Correct! ❤️';
+    burst(18);
+  }else{
+    el.textContent='🔐 Try again.';
+    input.classList.remove('shake');void input.offsetWidth;input.classList.add('shake');
+  }
+}
+
+function buildHeartGame(){
+  const box=document.getElementById('heartGrid');
+  const lucky=Math.floor(Math.random()*16);
+  for(let i=0;i<16;i++){
+    const b=document.createElement('button');b.className='option';b.style.textAlign='center';
+    b.textContent='♡';b.onclick=()=>{
+      if(i===lucky){
+        b.textContent='❤️';b.style.background='#ffe0ea';
+        document.getElementById('heartResult').textContent='You found it! 💗';
+        burst(14);
+      }else{
+        b.textContent='·';b.disabled=true;
+      }
+    };
+    box.appendChild(b);
+  }
+}
+buildHeartGame();
+</script>
+</body>
+</html>
